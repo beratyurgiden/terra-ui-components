@@ -75,39 +75,14 @@ export default class TerraFileUpload extends TerraElement {
         window.matchMedia('(max-width: 768px)').matches ||
         navigator.maxTouchPoints > 0
 
-    connectedCallback() {
-        super.connectedCallback()
-    }
-
-    firstUpdated() {
-        this.setupDragAndDrop()
-    }
-
     disconnectedCallback() {
         super.disconnectedCallback()
-        this.cleanupDragAndDrop()
         // Clean up object URLs
         this.files.forEach(file => {
             if (file.preview && file.preview.startsWith('blob:')) {
                 URL.revokeObjectURL(file.preview)
             }
         })
-    }
-
-    private setupDragAndDrop() {
-        if (this.dropzone) {
-            this.dropzone.addEventListener('dragover', this.handleDragOver)
-            this.dropzone.addEventListener('dragleave', this.handleDragLeave)
-            this.dropzone.addEventListener('drop', this.handleDrop)
-        }
-    }
-
-    private cleanupDragAndDrop() {
-        if (this.dropzone) {
-            this.dropzone.removeEventListener('dragover', this.handleDragOver)
-            this.dropzone.removeEventListener('dragleave', this.handleDragLeave)
-            this.dropzone.removeEventListener('drop', this.handleDrop)
-        }
     }
 
     private handleDragOver = (event: DragEvent) => {
@@ -341,6 +316,9 @@ export default class TerraFileUpload extends TerraElement {
                                       this.handleClick()
                                   }
                               }}
+                              @dragover=${this.handleDragOver}
+                              @dragleave=${this.handleDragLeave}
+                              @drop=${this.handleDrop}
                               @focus=${this.handleFocus}
                               @blur=${this.handleBlur}
                               tabindex=${this.disabled ? '-1' : '0'}
